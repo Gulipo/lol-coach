@@ -1,0 +1,28 @@
+{% macro gauge_card(stat) %}
+<div class="gauge-card">
+  <div class="gauge-canvas-wrap">
+    <canvas class="gauge-canvas"
+      data-gauge-pct="{{ stat.comparison.gauge_pct if stat.comparison else '' }}"
+      data-direction="{{ stat.comparison.direction if stat.comparison else 'none' }}"
+      width="140" height="140"></canvas>
+    <div class="gauge-center-value">{{ stat.display }}</div>
+  </div>
+  <div class="gauge-label">
+    {{ stat.label }}{% if stat.approx %}<span class="approx-flag" title="Valeur approximative, voir note">≈</span>{% endif %}
+  </div>
+  {% if stat.comparison %}
+  <div class="gauge-compare">
+    <span>{{ stat.comparison.reference_label }} : {{ stat.comparison.average_display }}</span>
+    <span class="gauge-z gauge-z-{{ stat.comparison.direction }}">{{ stat.comparison.delta_display }}</span>
+  </div>
+  {% else %}
+  <div class="gauge-compare muted">Pas assez de données pour comparer</div>
+  {% endif %}
+  {% if stat.note %}
+  <details class="gauge-note">
+    <summary>détail de l'approximation</summary>
+    <p>{{ stat.note }}</p>
+  </details>
+  {% endif %}
+</div>
+{% endmacro %}

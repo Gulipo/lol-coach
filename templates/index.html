@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Parties — LoL Coach{% endblock %}
+{% block content %}
+<div class="index-header">
+  <h1>Dernières parties</h1>
+  <form action="{{ url_for('refresh') }}" method="post">
+    <button class="btn-secondary" type="submit">Rafraîchir</button>
+  </form>
+</div>
+
+<div class="match-list">
+  {% for m in matches %}
+  <a class="match-row {{ 'is-win' if m.win else 'is-loss' }}" href="{{ url_for('match_detail', match_id=m.match_id) }}">
+    <span class="match-stripe"></span>
+    <span class="match-result">{{ 'Victoire' if m.win else 'Défaite' }}</span>
+    <span class="match-champion">{{ m.champion }}</span>
+    <span class="match-position">{{ m.position }}</span>
+    <span class="match-kda">{{ m.kda_display }}</span>
+    <span class="match-duration">{{ m.duration_min }} min</span>
+  </a>
+  {% else %}
+  <p class="muted">Aucune partie chargée.</p>
+  {% endfor %}
+</div>
+{% endblock %}

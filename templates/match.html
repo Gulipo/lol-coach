@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_gauge_card.html" import gauge_card %}
+{% block title %}{{ match.champion }} — LoL Coach{% endblock %}
+{% block content %}
+
+<div class="match-header">
+  <a class="back-link" href="{{ url_for('index') }}">&larr; Parties</a>
+  <h1>{{ match.champion }} <span class="pos-badge">{{ match.position }}</span></h1>
+  <span class="result-badge {{ 'is-win' if match.win else 'is-loss' }}">{{ 'Victoire' if match.win else 'Défaite' }}</span>
+  <span class="duration-badge">{{ match.duration_min }} min</span>
+</div>
+
+<nav class="tabs">
+  <button class="tab-btn is-active" data-tab="overview">Overview</button>
+  {% for cat_id in match.category_order %}
+  <button class="tab-btn" data-tab="{{ cat_id }}">{{ match.categories[cat_id].label.split(' (')[0] }}</button>
+  {% endfor %}
+</nav>
+
+<section class="tab-panel is-active" data-panel="overview">
+  <div class="radar-section">
+    <canvas id="radar-chart" width="440" height="440"
+      data-labels='{{ match.radar.labels | tojson }}'
+      data-scores='{{ match.radar.scores | tojson }}'></canvas>
+    <p class="radar-caption">
+      Intensité de l'écart à ta propre moyenne par catégorie (0 = comme d'habitude,
+      100 = très inhabituel). Ce n'est pas un jugement bon/mauvais, ni une comparaison
+      au rang — ça viendra plus tard.
+    </p>
+  </div>
+
+  <h2 class="section-title">Écarts les plus marquants (vs {{ match.n_other_games }} autres parties)</h2>
+  <div class="stats-grid">
+    {% for stat in match.top_deviations %}
+      {{ gauge_card(stat) }}
+    {% else %}
+      <p class="muted">Pas assez de données pour identifier des écarts.</p>
+    {% endfor %}
+  </div>
+</section>
+
+{% for cat_id in match.category_order %}
+<section class="tab-panel" data-panel="{{ cat_id }}">
+  <h2 class="section-title">{{ match.categories[cat_id].label }}</h2>
+  <div class="stats-grid">
+    {% for stat in match.categories[cat_id].stats %}
+      {{ gauge_card(stat) }}
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+
+{% endblock %}
